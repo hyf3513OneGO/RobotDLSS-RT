@@ -12,7 +12,10 @@ It turns simulated robot streams into pixel-aligned 512 x 512 photorealistic fra
 Inputs: the simulator's RGB (plus optional depth, instance ids and camera poses) and a reference photo or `refs.json` folder.
 Three standalone weight tiers cover 34 to 100 FPS for live frame-by-frame (`T=1`) streaming on a single RTX 4090 in 1.0 to 2.2 GB of GPU memory, with no 5.15B teacher or FLUX.2-4B base weights required at runtime.
 Uses: live photorealistic rendering inside MuJoCo, Isaac Sim, SAPIEN and Gymnasium environments, policy evaluation in simulation, and fast dataset re-rendering.
-This repository holds the real-time inference engine, simulator wrappers (`MuJoCoRenderer`, `GymWrapper`, `StreamSession`) and CLI.
+This repository holds the real-time inference engine, simulator wrappers (`MuJoCoRenderer`, `IsaacCameraRenderer`, `GymWrapper`, `StreamSession`) and CLI.
+
+[![MuJoCo](https://img.shields.io/badge/MuJoCo-1--Line%20Mount-1A73E8?style=flat-square)](#mujoco)
+[![NVIDIA Isaac Sim / Lab](https://img.shields.io/badge/NVIDIA%20Isaac%20Sim%20%2F%20Lab-1--Line%20Mount-76B900?style=flat-square&logo=nvidia&logoColor=white)](#isaac-sim--isaac-lab)
 
 ![DLSS OFF vs DLSS ON across LIBERO, RoboTwin 2.0, RoboDojo and BiGym 2.0](assets/teaser_dlss_off_on.jpg)
 
@@ -142,6 +145,10 @@ During streaming, the pruned trunk runs inside a single bit-exact `torch.cuda.CU
 ## DLSS OFF vs DLSS ON
 
 Live 512 x 512 streaming comparisons across all three speed tiers (`DLSS OFF` | `30fps` | `50fps` | `100fps`), with `SimGuidedRefiner512` and motion-adaptive `TextureLock` enabled. Click the MP4 link under each preview for the full 20 FPS H.264 clip.
+
+**Isaac Sim 5.1 + Isaac Lab (Unitree G1 Dex3, live `attach_isaac` with 512 px RGB + depth + pose)** — [full MP4 (0.24 MB)](assets/demo_isaacsim_g1.mp4)
+
+![Isaac Sim 5.1 Unitree G1 DLSS OFF vs 30fps, 50fps and 100fps](assets/demo_isaacsim_g1.webp)
 
 **LIBERO Spatial (MuJoCo, 512 px RGB + metric depth + camera pose)** — [full MP4 (0.40 MB)](assets/demo_libero.mp4)
 
