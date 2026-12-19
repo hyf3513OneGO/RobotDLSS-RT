@@ -193,20 +193,19 @@ There is no CPU mode for practical use. CPU unit tests (`python -m unittest disc
 
 ## Citation
 
-RobotDLSS-RT builds on the architecture, multi-view ray-attention trunk and teacher model of [RobotDLSS](https://github.com/allenai/RobotDLSS). If you use this code or derived weights, please cite the RobotDLSS paper:
+If you use RobotDLSS-RT in your research, please cite:
 
 ```bibtex
-@misc{zhang2026robotdlss,
-  title         = {RobotDLSS: Sim-to-Real Rendering from Reference Images},
-  author        = {Zhang, Xinyu and J{\"u}lg, Tobias and Shah, Naman and Argus, Max and Lee, Jason and Han, Winson and
-                   Batra, Sumeet and Tripathi, Rohun and Duan, Jiafei and Fox, Dieter},
-  year          = {2026},
-  eprint        = {2612.14021},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.RO},
-  url           = {https://arxiv.org/abs/2612.14021}
+@misc{robotdlssrt2026,
+  title        = {RobotDLSS-RT: Real-Time 512x512 Sim-to-Real Rendering},
+  author       = {hyf3513onego},
+  year         = {2026},
+  howpublished = {\url{https://github.com/hyf3513OneGO/RobotDLSS-RT}},
+  note         = {GitHub repository}
 }
 ```
+
+RobotDLSS-RT is distilled from [RobotDLSS](https://github.com/allenai/RobotDLSS) ([paper](https://arxiv.org/abs/2612.14021)) and builds on its architecture, multi-view ray-attention trunk and teacher model; please also credit the original work.
 
 ## Licence and notices
 
