@@ -7,12 +7,9 @@
 
 # Real-Time 512 x 512 Sim-to-Real Rendering
 
-RobotDLSS-RT is a distilled real-time inference engine built on [allenai/RobotDLSS](https://github.com/allenai/RobotDLSS).
-It turns simulated robot streams into pixel-aligned 512 x 512 photorealistic frames using 1 to 8 reference photos of the target scene, robot and objects.
-Inputs: the simulator's RGB (plus optional depth, instance ids and camera poses) and a reference photo or `refs.json` folder.
-Three standalone weight tiers cover 34 to 100 FPS for live frame-by-frame (`T=1`) streaming on a single RTX 4090 in 1.0 to 2.2 GB of GPU memory, with no 5.15B teacher or FLUX.2-4B base weights required at runtime.
-Uses: live photorealistic rendering inside MuJoCo, Isaac Sim, SAPIEN and Gymnasium environments, policy evaluation in simulation, and fast dataset re-rendering.
-This repository holds the real-time inference engine, simulator wrappers (`MuJoCoRenderer`, `IsaacCameraRenderer`, `GymWrapper`, `StreamSession`) and CLI.
+RobotDLSS-RT is a distilled real-time sim-to-real renderer built on [allenai/RobotDLSS](https://github.com/allenai/RobotDLSS) that turns simulated robot streams into pixel-aligned 512 x 512 photorealistic frames from 1 to 8 reference photos.
+Three standalone `safetensors` tiers (`30fps` / `50fps` / `100fps`) stream live at **34–100 FPS** in **1.0–2.2 GB VRAM** on a single RTX 4090, with no 5.15B teacher required at runtime.
+Provides native support for **MuJoCo** (`attach_mujoco`) and **NVIDIA Isaac Sim / Isaac Lab** (`attach_isaac`), as well as Gymnasium and custom streaming loops.
 
 [![OLab](assets/badge_olab.svg)](https://github.com/hyf3513OneGO/RobotDLSS-RT) [![MuJoCo](https://img.shields.io/badge/MuJoCo-Native%20Support-1A73E8?style=flat-square)](#mujoco) [![NVIDIA Isaac Sim / Lab](https://img.shields.io/badge/NVIDIA%20Isaac%20Sim%20%2F%20Lab-Native%20Support-76B900?style=flat-square&logo=nvidia&logoColor=white)](#isaac-sim--isaac-lab)
 
