@@ -196,9 +196,9 @@ There is no CPU mode for practical use. CPU unit tests (`python -m unittest disc
 If you use RobotDLSS-RT in your research, please cite:
 
 ```bibtex
-@misc{robotdlssrt2026,
+@misc{huang2026robotdlssrt,
   title        = {RobotDLSS-RT: Real-Time 512x512 Sim-to-Real Rendering},
-  author       = {hyf3513onego},
+  author       = {Huang, Yifei},
   year         = {2026},
   howpublished = {\url{https://github.com/hyf3513OneGO/RobotDLSS-RT}},
   note         = {GitHub repository}
