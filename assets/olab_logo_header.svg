@@ -1,31 +1,44 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 412 240" width="412" height="240" aria-label="OLab">
-  <!-- Minion-goggle 'O' emblem centered at (82, 120), matching cap height y=62..178 -->
-  <g id="minion_goggle_o">
-    <!-- Goggle side strap lugs -->
-    <rect x="10" y="106" width="18" height="28" rx="5" fill="#334155" />
-    <rect x="136" y="106" width="16" height="28" rx="5" fill="#334155" />
-    <!-- Outer metallic goggle rim -->
-    <circle cx="82" cy="120" r="58" fill="#64748B" />
-    <circle cx="82" cy="120" r="52" fill="#CBD5E1" />
-    <circle cx="82" cy="120" r="45" fill="#94A3B8" />
-    <!-- Eye sclera -->
-    <circle cx="82" cy="120" r="40" fill="#FFFFFF" />
-    <!-- Warm brown iris -->
-    <circle cx="85" cy="120" r="20" fill="#78350F" />
-    <circle cx="85" cy="120" r="15" fill="#92400E" />
-    <!-- Deep pupil -->
-    <circle cx="85" cy="120" r="9.5" fill="#0F172A" />
-    <!-- Specular eye catchlights -->
-    <circle cx="79" cy="113" r="4.5" fill="#FFFFFF" />
-    <circle cx="91" cy="126" r="2.0" fill="#FFFFFF" opacity="0.85" />
-    <!-- Subtle top yellow eyelid curve for unmistakable Minion charm -->
-    <path d="M 43,109 A 40,40 0 0,1 121,109 Q 82,99 43,109 Z" fill="#F5C518" />
-    <path d="M 43,109 Q 82,99 121,109" fill="none" stroke="#92400E" stroke-width="2.2" stroke-linecap="round" opacity="0.45" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 416 240" width="416" height="240" aria-label="OLab">
+  <!-- Curled-up sleeping yellow kitty forming the 'O' of OLab (centered around x=82, y=122) -->
+  <g id="curled_cat_o">
+    <!-- Left & right cat ears peeking above the curled head -->
+    <path d="M 42,90 L 36,57 Q 36,50 43,53 L 68,69 Z" fill="#F5C518" />
+    <path d="M 44,82 L 42,61 L 60,72 Z" fill="#F0529C" opacity="0.55" />
+    <path d="M 96,69 L 119,53 Q 126,50 126,57 L 120,90 Z" fill="#F5C518" />
+    <path d="M 103,72 L 120,61 L 118,82 Z" fill="#F0529C" opacity="0.55" />
+
+    <!-- Curled circular kitty body forming a crisp 'O' silhouette -->
+    <circle cx="82" cy="122" r="56" fill="#F5C518" />
+    <!-- Subtle darker golden-amber back curl / tail wrap for depth & 'O' ring feel -->
+    <path d="M 82,178 A 56,56 0 1,1 136,108 Q 134,132 114,140 Q 98,146 84,142 Q 112,150 116,122 A 34,34 0 1,0 50,132 Q 56,158 82,162 Z" fill="#EAB308" opacity="0.55" />
+
+    <!-- Soft cream-yellow inner tummy / cozy curl -->
+    <ellipse cx="86" cy="134" rx="28" ry="22" fill="#FEF3C7" opacity="0.65" />
+
+    <!-- Curled tail wrapping neatly along the bottom-right edge -->
+    <path d="M 122,152 Q 108,176 74,175 Q 54,174 48,164 Q 44,156 54,154 Q 64,152 78,158 Q 102,162 114,144 Z" fill="#F5C518" stroke="#B45309" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+
+    <!-- Cute tucked sleeping head (upper-left inside the curl) -->
+    <ellipse cx="78" cy="108" rx="34" ry="27" fill="#F5C518" />
+    <!-- Soft forehead tabby stripes -->
+    <path d="M 73,83 L 74,92 M 81,82 L 81,92 M 89,84 L 87,92" stroke="#B45309" stroke-width="3.2" stroke-linecap="round" opacity="0.7" />
+    <!-- Cozy closed sleeping eyes (gentle downward-curved U arcs) -->
+    <path d="M 59,108 Q 66,115 73,108" fill="none" stroke="#451A03" stroke-width="3.8" stroke-linecap="round" />
+    <path d="M 85,108 Q 92,115 99,108" fill="none" stroke="#451A03" stroke-width="3.8" stroke-linecap="round" />
+    <!-- Rosy cheeks -->
+    <ellipse cx="55" cy="115" rx="5.5" ry="3.2" fill="#F0529C" opacity="0.45" />
+    <ellipse cx="103" cy="115" rx="5.5" ry="3.2" fill="#F0529C" opacity="0.45" />
+    <!-- Tiny pink button nose + cozy 'w' mouth -->
+    <path d="M 75,115 L 83,115 L 79,120 Z" fill="#F0529C" />
+    <path d="M 72,122 Q 75.5,126 79,122 Q 82.5,126 86,122" fill="none" stroke="#451A03" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- Tiny tucked paw under chin -->
+    <ellipse cx="66" cy="136" rx="11" ry="7.5" fill="#FEF3C7" stroke="#B45309" stroke-width="2.2" />
+    <ellipse cx="92" cy="136" rx="11" ry="7.5" fill="#FEF3C7" stroke="#B45309" stroke-width="2.2" />
   </g>
 
-  <!-- 'Lab' wordmark in vibrant Minion Yellow (#F5C518) with clean geometry -->
-  <g id="olab_wordmark" fill="#F5C518" transform="translate(14, 0)">
+  <!-- 'Lab' wordmark in matching warm golden yellow (#F5C518) -->
+  <g id="olab_wordmark" fill="#F5C518" transform="translate(18, 0)">
     <!-- L (x=156..220, y=66..174, stem=20) -->
     <path d="M 156,66 h 20 v 88.8 h 44 V 174 h -64 Z" />
     <!-- a (x=226..292, x-height y=92..176) -->
