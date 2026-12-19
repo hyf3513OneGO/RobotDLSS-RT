@@ -9,8 +9,9 @@ from pathlib import Path
 
 import numpy as np
 
-from robotdlss_rt import GymWrapper, MuJoCoHook, MuJoCoRenderer, RobotDLSS, SPEEDS, TIERS
+from robotdlss_rt import GymWrapper, IsaacCameraRenderer, MuJoCoHook, MuJoCoRenderer, RobotDLSS, SPEEDS, TIERS
 from robotdlss_rt.api import _load_safetensors_bundle, _prepare_refs_dir, _resolve_and_load, _to_opengl
+from robotdlss_rt.sim import _quat_wxyz_to_c2w
 
 
 class TestRobotDLSSRTUnit(unittest.TestCase):
@@ -18,7 +19,7 @@ class TestRobotDLSSRTUnit(unittest.TestCase):
         self.assertEqual(SPEEDS, ("balanced", "fast"))
         self.assertEqual(TIERS, ("30fps", "50fps", "100fps"))
         self.assertIs(MuJoCoHook, MuJoCoRenderer)
-        for attr in ("from_pretrained", "attach_mujoco", "wrap_gym", "stream", "render", "render_clip"):
+        for attr in ("from_pretrained", "attach_mujoco", "attach_isaac", "wrap_gym", "stream", "render", "render_clip"):
             self.assertTrue(hasattr(RobotDLSS, attr), f"Missing RobotDLSS.{attr}")
 
     def test_to_opengl_convention(self):
@@ -144,6 +145,84 @@ class TestRobotDLSSRTUnit(unittest.TestCase):
             self.assertIn("50fps", lbl2)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_isaac_camera_renderer_isaaclab_and_isaacsim(self):
+        import types
+        import torch
+
+        # Verify unit quaternion -> c2w math (90 deg rotation around Z + translation)
+        c2w_z90 = _quat_wxyz_to_c2w(np.array([1.0, 2.0, 3.0]), np.array([np.cos(np.pi / 4), 0.0, 0.0, np.sin(np.pi / 4)]))
+        self.assertTrue(np.allclose(c2w_z90[:3, 3], [1.0, 2.0, 3.0]))
+        self.assertTrue(np.allclose(c2w_z90[:3, :3], [[0, -1, 0], [1, 0, 0], [0, 0, 1]], atol=1e-6))
+
+        captured = {}
+
+        class _FakeSession:
+            def reset(self):
+                captured["reset"] = True
+
+            def step(self, rgb, depth=None, cam_to_world=None, ids=None):
+                captured["step"] = (rgb, depth, cam_to_world)
+                return np.full((512, 512, 3), 55, dtype=np.uint8)
+
+            def step_tensor(self, rgb, depth=None, cam_to_world=None, ids=None):
+                captured["step_tensor"] = (rgb, depth, cam_to_world)
+                return torch.full((3, 512, 512), 88, dtype=torch.uint8)
+
+            def close(self):
+                captured["closed"] = True
+
+        class _FakeModel:
+            def stream(self, *args, **kwargs):
+                captured["stream_kw"] = kwargs
+                return _FakeSession()
+
+        # 1. Isaac Lab mock (batched RGBA tensor + distance_to_image_plane + pos_w + quat_w_opengl + intrinsic_matrices)
+        lab_cam = types.SimpleNamespace(
+            data=types.SimpleNamespace(
+                output={
+                    "rgb": torch.zeros((2, 64, 64, 4), dtype=torch.uint8),
+                    "distance_to_image_plane": torch.full((2, 64, 64, 1), 2.5, dtype=torch.float32),
+                },
+                pos_w=torch.tensor([[0.0, 0.0, 1.0], [1.0, 2.0, 3.0]]),
+                quat_w_opengl=torch.tensor([[1.0, 0.0, 0.0, 0.0], [1.0, 0.0, 0.0, 0.0]]),
+                intrinsic_matrices=torch.tensor([[[64.0, 0.0, 32.0], [0.0, 64.0, 32.0], [0.0, 0.0, 1.0]]] * 2),
+            )
+        )
+        r_lab = IsaacCameraRenderer(_FakeModel(), lab_cam, np.zeros((64, 64, 3), dtype=np.uint8), env_index=1)
+        self.assertEqual(captured["stream_kw"]["convention"], "opengl")
+        self.assertAlmostEqual(captured["stream_kw"]["fovy"], 53.1301, places=2)
+        out_np = r_lab.render()
+        self.assertEqual(out_np.shape, (512, 512, 3))
+        self.assertEqual(captured["step"][0].shape, (64, 64, 3))
+        self.assertEqual(captured["step"][1].shape, (64, 64))
+        self.assertTrue(np.allclose(captured["step"][2][:3, 3], [1.0, 2.0, 3.0]))
+        out_t = r_lab.render_tensor()
+        self.assertEqual(tuple(out_t.shape), (3, 512, 512))
+        self.assertTrue(torch.is_tensor(captured["step_tensor"][0]))
+        r_lab.close()
+
+        # 2. Isaac Sim mock (get_rgb + get_depth + get_world_pose + get_vertical_fov)
+        class _IsaacSimCam:
+            def get_rgb(self):
+                return np.zeros((64, 64, 3), dtype=np.uint8)
+
+            def get_depth(self):
+                return np.full((64, 64), 1.8, dtype=np.float32)
+
+            def get_world_pose(self):
+                return np.array([0.5, -0.5, 1.2]), np.array([1.0, 0.0, 0.0, 0.0])
+
+            def get_vertical_fov(self):
+                return float(np.deg2rad(60.0))
+
+        r_sim = IsaacCameraRenderer(_FakeModel(), _IsaacSimCam(), np.zeros((64, 64, 3), dtype=np.uint8))
+        self.assertAlmostEqual(captured["stream_kw"]["fovy"], 60.0, places=3)
+        raw_s, real_s = r_sim.render_raw_and_real()
+        self.assertEqual(raw_s.shape, (64, 64, 3))
+        self.assertEqual(real_s.shape, (512, 512, 3))
+        self.assertTrue(np.allclose(captured["step"][2][:3, 3], [0.5, -0.5, 1.2]))
+        r_sim.close()
 
 
 if __name__ == "__main__":

@@ -97,6 +97,23 @@ for _ in range(500):
     real_rgb = renderer.render(mj_data)  # (512, 512, 3) uint8
 ```
 
+### Isaac Sim / Isaac Lab
+
+Works with both Isaac Lab (`isaaclab.sensors.Camera` / `TiledCamera`) and Isaac Sim (`omni.isaac.sensor.Camera` / `isaacsim.sensors.camera.Camera`), automatically reading RGB, optional depth, camera pose and intrinsics:
+
+```python
+from robotdlss_rt import RobotDLSS
+
+model = RobotDLSS.from_pretrained("HUANGYIFEI/RobotDLSS-RT", tier="100fps")
+renderer = model.attach_isaac(camera, references="ref0.jpg", env_index=0)
+
+renderer.reset()
+for _ in range(500):
+    real_rgb = renderer.render()              # (512, 512, 3) uint8 numpy
+    # Or zero-copy GPU tensor for Isaac Lab RL / VLA policies:
+    # real_chw_u8 = renderer.render_tensor()  # (3, 512, 512) uint8 CUDA tensor
+```
+
 ### Gymnasium / RL environments
 
 ```python
@@ -197,9 +214,9 @@ There is no CPU mode for practical use. CPU unit tests (`python -m unittest disc
 
 | path | content |
 |---|---|
-| `robotdlss_rt/` | public package: `api.py` (`RobotDLSS`, `StreamSession`, GPU `TextureLock`), `_models.py` (multi-tier pruned trunk, single-graph `T=1`, static FP8 FLUX, `SimGuidedRefiner512`), `sim.py` (`MuJoCoRenderer`, `GymWrapper`), `cli.py` |
-| `examples/` | runnable examples for MuJoCo, Gymnasium, custom streaming loops and offline clip rendering |
-| `tests/` | CPU unit tests and GPU end-to-end tests (`6/6` passing across all three weight tiers) |
+| `robotdlss_rt/` | public package: `api.py` (`RobotDLSS`, `StreamSession`, GPU `TextureLock`), `_models.py` (multi-tier pruned trunk, single-graph `T=1`, static FP8 FLUX, `SimGuidedRefiner512`), `sim.py` (`MuJoCoRenderer`, `IsaacCameraRenderer`, `GymWrapper`), `cli.py` |
+| `examples/` | runnable examples for MuJoCo, Isaac Sim / Isaac Lab, Gymnasium, custom streaming loops and offline clip rendering |
+| `tests/` | CPU unit tests and GPU end-to-end tests (`7/7` passing across all three weight tiers) |
 | `assets/` | DLSS OFF vs ON teaser and three-tier visual comparisons |
 
 ## Citation

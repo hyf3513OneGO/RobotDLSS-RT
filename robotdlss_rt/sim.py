@@ -2,8 +2,11 @@
 
 Provides:
   - ``MuJoCoRenderer`` (alias ``MuJoCoHook``): wraps ``mujoco.Renderer`` directly
-    and returns photorealistic 512x512 RGB frames from live ``mj_data`` at 50+ FPS.
+    and returns photorealistic 512x512 RGB frames from live ``mj_data`` at 34-100 FPS.
     Imports ``mujoco`` lazily so ``robotdlss-rt`` has zero hard dependency on MuJoCo.
+  - ``IsaacCameraRenderer``: wraps an Isaac Sim (``Camera``) or Isaac Lab
+    (``Camera`` / ``TiledCamera``) sensor with zero hard dependency on Isaac Sim,
+    supporting both numpy ``render()`` and zero-copy GPU ``render_tensor()``.
   - ``GymWrapper``: drop-in Gymnasium / Gym / ManiSkill / RoboSuite / IsaacLab wrapper
     that translates simulator RGB observations into photorealistic 512x512 RGB on every
     ``reset()`` and ``step(action)``.
@@ -230,6 +233,237 @@ class MuJoCoRenderer:
 
 
 MuJoCoHook = MuJoCoRenderer
+
+
+def _quat_wxyz_to_c2w(pos: np.ndarray, quat_wxyz: np.ndarray) -> np.ndarray:
+    """Convert translation (3,) + unit quaternion (w, x, y, z) to a (4, 4) camera-to-world matrix."""
+    p = np.asarray(pos, dtype=np.float64).reshape(3)
+    q = np.asarray(quat_wxyz, dtype=np.float64).reshape(4)
+    n = float(np.linalg.norm(q))
+    if n < 1e-12:
+        w, x, y, z = 1.0, 0.0, 0.0, 0.0
+    else:
+        w, x, y, z = q / n
+    c2w = np.eye(4, dtype=np.float64)
+    c2w[0, 0] = 1.0 - 2.0 * (y * y + z * z)
+    c2w[0, 1] = 2.0 * (x * y - z * w)
+    c2w[0, 2] = 2.0 * (x * z + y * w)
+    c2w[1, 0] = 2.0 * (x * y + z * w)
+    c2w[1, 1] = 1.0 - 2.0 * (x * x + z * z)
+    c2w[1, 2] = 2.0 * (y * z - x * w)
+    c2w[2, 0] = 2.0 * (x * z - y * w)
+    c2w[2, 1] = 2.0 * (y * z + x * w)
+    c2w[2, 2] = 1.0 - 2.0 * (x * x + y * y)
+    c2w[:3, 3] = p
+    return c2w
+
+
+def _to_numpy(x: Any) -> np.ndarray:
+    if hasattr(x, "detach"):
+        return x.detach().cpu().numpy()
+    return np.asarray(x)
+
+
+class IsaacCameraRenderer:
+    """Mount RobotDLSS-RT directly onto a live Isaac Sim or Isaac Lab camera sensor.
+
+    Supports both:
+      - **Isaac Lab** (``isaaclab.sensors.Camera`` / ``TiledCamera``): reads
+        ``camera.data.output["rgb"]``, optional ``distance_to_image_plane`` / ``depth``,
+        ``pos_w`` + ``quat_w_opengl`` (or ``quat_w_ros``), and ``intrinsic_matrices``;
+        keeps GPU RGB tensors on-device when calling ``render_tensor()``.
+      - **Isaac Sim** (``omni.isaac.sensor.Camera`` / ``isaacsim.sensors.camera.Camera``):
+        reads ``get_rgb()`` / ``get_rgba()``, optional ``get_depth()``, ``get_world_pose()``,
+        and ``get_intrinsics_matrix()`` / ``get_vertical_fov()``.
+
+    Zero hard dependency on ``isaacsim`` or ``isaaclab`` at import time.
+    """
+
+    def __init__(
+        self,
+        model: RobotDLSS,
+        camera: Any,
+        references: Union[str, Path, np.ndarray],
+        *,
+        env_index: int = 0,
+        fovy: Optional[float] = None,
+        focal: Optional[float] = None,
+        convention: Optional[str] = None,
+        static: bool = False,
+        use_depth: bool = True,
+        use_pose: bool = True,
+        depth_max_m: float = 50.0,
+        out_side: int = 512,
+        name: str = "isaac_cam",
+        max_refs: int = 8,
+        aligned: bool = False,
+        infill: bool = False,
+        ref_c2w: Optional[np.ndarray] = None,
+        ref_fovy: Optional[float] = None,
+        stabilize: bool = True,
+    ):
+        self._dlss = model
+        self._camera = camera
+        self._env_index = int(env_index)
+        self._use_depth = bool(use_depth)
+        self._use_pose = bool(use_pose)
+        self._depth_max_m = float(depth_max_m)
+
+        # Auto-detect Isaac Lab vs Isaac Sim and infer convention / intrinsics when available
+        self._is_isaaclab = hasattr(camera, "data") and hasattr(getattr(camera, "data", None), "output")
+        inferred_conv = convention
+        if inferred_conv is None:
+            if self._is_isaaclab and getattr(camera.data, "quat_w_opengl", None) is not None:
+                inferred_conv = "opengl"
+            elif self._is_isaaclab and getattr(camera.data, "quat_w_ros", None) is not None:
+                inferred_conv = "opencv"
+            else:
+                inferred_conv = "opengl"
+        self._convention = inferred_conv
+
+        inferred_fovy = fovy
+        inferred_focal = focal
+        if inferred_fovy is None and inferred_focal is None:
+            inferred_fovy, inferred_focal = self._infer_intrinsics()
+        if inferred_fovy is None and inferred_focal is None:
+            inferred_fovy = 50.0
+
+        self.session: StreamSession = model.stream(
+            references,
+            focal=inferred_focal,
+            fovy=inferred_fovy,
+            convention=self._convention,
+            static=static,
+            name=name,
+            max_refs=max_refs,
+            aligned=aligned,
+            infill=infill,
+            short_side=out_side,
+            ref_c2w=ref_c2w,
+            ref_fovy=ref_fovy if ref_fovy is not None else inferred_fovy,
+            stabilize=stabilize,
+        )
+
+    def _infer_intrinsics(self) -> tuple[Optional[float], Optional[float]]:
+        cam = self._camera
+        if self._is_isaaclab:
+            K_all = getattr(cam.data, "intrinsic_matrices", None)
+            if K_all is not None:
+                K = _to_numpy(K_all[self._env_index]).reshape(3, 3)
+                fy = float(K[1, 1])
+                rgb = cam.data.output.get("rgb")
+                if rgb is not None and fy > 0.0:
+                    H = int(rgb.shape[-3])
+                    return float(math.degrees(2.0 * math.atan((H / 2.0) / fy))), None
+                if fy > 0.0:
+                    return None, fy
+        else:
+            if hasattr(cam, "get_vertical_fov"):
+                try:
+                    vfov = float(cam.get_vertical_fov())
+                    # Isaac Sim returns radians (~0.5..2.0); handle degrees defensively
+                    return (math.degrees(vfov) if vfov <= 3.5 else vfov), None
+                except Exception:
+                    pass
+            if hasattr(cam, "get_intrinsics_matrix"):
+                try:
+                    K = _to_numpy(cam.get_intrinsics_matrix()).reshape(3, 3)
+                    fy = float(K[1, 1])
+                    if fy > 0.0:
+                        return None, fy
+                except Exception:
+                    pass
+        return None, None
+
+    def _capture(self, keep_rgb_tensor: bool = False):
+        cam = self._camera
+        depth = None
+        c2w = None
+
+        if self._is_isaaclab:
+            out = cam.data.output
+            rgb_raw = out["rgb"]
+            rgb_i = rgb_raw[self._env_index] if rgb_raw.ndim == 4 else rgb_raw
+            if rgb_i.shape[-1] == 4:
+                rgb_i = rgb_i[..., :3]
+            if keep_rgb_tensor and hasattr(rgb_i, "detach"):
+                rgb = rgb_i.detach()
+            else:
+                arr = _to_numpy(rgb_i)
+                rgb = np.clip(arr * 255.0 + 0.5, 0, 255).astype(np.uint8) if arr.dtype != np.uint8 else np.ascontiguousarray(arr)
+
+            if self._use_depth:
+                d_raw = out.get("distance_to_image_plane")
+                if d_raw is None:
+                    d_raw = out.get("depth")
+                if d_raw is not None:
+                    d_i = d_raw[self._env_index] if d_raw.ndim == 4 or (d_raw.ndim == 3 and d_raw.shape[-1] != 1) else d_raw
+                    d_np = _to_numpy(d_i).astype(np.float32)
+                    if d_np.ndim == 3 and d_np.shape[-1] == 1:
+                        d_np = d_np[..., 0]
+                    depth = np.where(np.isfinite(d_np) & (d_np > 0.0) & (d_np < self._depth_max_m), d_np, 0.0).astype(np.float32)
+
+            if self._use_pose:
+                pos_w = getattr(cam.data, "pos_w", None)
+                q_all = getattr(cam.data, "quat_w_opengl", None) if self._convention == "opengl" else getattr(cam.data, "quat_w_ros", None)
+                if q_all is None:
+                    q_all = getattr(cam.data, "quat_w_world", None)
+                if pos_w is not None and q_all is not None:
+                    p = _to_numpy(pos_w[self._env_index] if pos_w.ndim == 2 else pos_w)
+                    q = _to_numpy(q_all[self._env_index] if q_all.ndim == 2 else q_all)
+                    c2w = _quat_wxyz_to_c2w(p, q)
+        else:
+            if hasattr(cam, "get_rgb"):
+                rgb_raw = cam.get_rgb()
+            elif hasattr(cam, "get_rgba"):
+                rgb_raw = cam.get_rgba()[..., :3]
+            else:
+                raise AttributeError("Isaac camera must provide data.output['rgb'], get_rgb(), or get_rgba()")
+            if keep_rgb_tensor and hasattr(rgb_raw, "detach"):
+                rgb = rgb_raw.detach()
+            else:
+                arr = _to_numpy(rgb_raw)
+                if arr.shape[-1] == 4:
+                    arr = arr[..., :3]
+                rgb = np.clip(arr * 255.0 + 0.5, 0, 255).astype(np.uint8) if arr.dtype != np.uint8 else np.ascontiguousarray(arr)
+
+            if self._use_depth and hasattr(cam, "get_depth"):
+                d_raw = cam.get_depth()
+                if d_raw is not None:
+                    d_np = _to_numpy(d_raw).astype(np.float32)
+                    if d_np.ndim == 3 and d_np.shape[-1] == 1:
+                        d_np = d_np[..., 0]
+                    depth = np.where(np.isfinite(d_np) & (d_np > 0.0) & (d_np < self._depth_max_m), d_np, 0.0).astype(np.float32)
+
+            if self._use_pose and hasattr(cam, "get_world_pose"):
+                pose = cam.get_world_pose()
+                if pose is not None and len(pose) == 2:
+                    c2w = _quat_wxyz_to_c2w(_to_numpy(pose[0]), _to_numpy(pose[1]))
+
+        return rgb, depth, c2w
+
+    def reset(self) -> None:
+        """Call on episode reset to clear temporal Anchor/Prev state."""
+        self.session.reset()
+
+    def render(self) -> np.ndarray:
+        """Capture current Isaac camera frame and return photorealistic (H, W, 3) uint8 RGB."""
+        rgb, depth, c2w = self._capture(keep_rgb_tensor=False)
+        return self.session.step(rgb, depth=depth, cam_to_world=c2w)
+
+    def render_tensor(self):
+        """Capture current Isaac camera frame and return photorealistic (3, H, W) uint8 GPU tensor (zero CPU round-trip)."""
+        rgb, depth, c2w = self._capture(keep_rgb_tensor=True)
+        return self.session.step_tensor(rgb, depth=depth, cam_to_world=c2w)
+
+    def render_raw_and_real(self) -> tuple[np.ndarray, np.ndarray]:
+        """Return both (sim_rgb, photoreal_rgb) for side-by-side logging or video recording."""
+        rgb, depth, c2w = self._capture(keep_rgb_tensor=False)
+        real = self.session.step(rgb, depth=depth, cam_to_world=c2w)
+        return rgb, real
+
+    def close(self) -> None:
+        self.session.close()
 
 
 class GymWrapper:

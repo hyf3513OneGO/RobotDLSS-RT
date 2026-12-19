@@ -72,6 +72,29 @@ class TestRobotDLSSRTGpuE2E(unittest.TestCase):
         self.assertEqual(obs["rgb"].shape, (512, 512, 3))
         self.assertEqual(obs2["rgb"].shape, (512, 512, 3))
         wenv.close()
+
+        # 4. One-line attach_isaac() with GPU Isaac Lab camera tensor
+        import types
+
+        rgb_gpu = torch.from_numpy(rgbs[:2]).cuda()
+        rgba_gpu = torch.cat([rgb_gpu, torch.full((2, 384, 384, 1), 255, dtype=torch.uint8, device="cuda")], dim=-1)
+        dep_gpu = torch.from_numpy(deps[:2]).cuda().unsqueeze(-1)
+        lab_cam = types.SimpleNamespace(
+            data=types.SimpleNamespace(
+                output={"rgb": rgba_gpu, "distance_to_image_plane": dep_gpu},
+                pos_w=torch.zeros((2, 3), device="cuda"),
+                quat_w_opengl=torch.tensor([[1.0, 0.0, 0.0, 0.0]] * 2, device="cuda"),
+                intrinsic_matrices=torch.tensor([[[332.5, 0.0, 192.0], [0.0, 332.5, 192.0], [0.0, 0.0, 1.0]]] * 2, device="cuda"),
+            )
+        )
+        isaac_r = model.attach_isaac(lab_cam, references=ref, env_index=0)
+        isaac_r.reset()
+        real_np = isaac_r.render()
+        real_t = isaac_r.render_tensor()
+        self.assertEqual(real_np.shape, (512, 512, 3))
+        self.assertEqual(tuple(real_t.shape), (3, 512, 512))
+        self.assertTrue(real_t.is_cuda)
+        isaac_r.close()
         model.release()
 
 

@@ -15,7 +15,7 @@ Direct simulator mounting:
     real_rgb = session.step(sim_rgb, depth=sim_depth, cam_to_world=c2w)
 """
 from .api import SPEEDS, TIERS, RobotDLSS, StreamSession, View, load_clip, save_clip, save_outputs
-from .sim import GymWrapper, MuJoCoHook, MuJoCoRenderer
+from .sim import GymWrapper, IsaacCameraRenderer, MuJoCoHook, MuJoCoRenderer
 
 __all__ = [
     "RobotDLSS",
@@ -23,6 +23,7 @@ __all__ = [
     "StreamSession",
     "MuJoCoRenderer",
     "MuJoCoHook",
+    "IsaacCameraRenderer",
     "GymWrapper",
     "SPEEDS",
     "TIERS",

@@ -1260,6 +1260,17 @@ class RobotDLSS:
 
         return MuJoCoRenderer(self, mj_model, camera=camera, references=references, **kwargs)
 
+    def attach_isaac(
+        self,
+        camera,
+        references: Union[str, Path, np.ndarray],
+        **kwargs,
+    ):
+        """One-line helper to mount this model directly onto an Isaac Sim or Isaac Lab camera."""
+        from .sim import IsaacCameraRenderer
+
+        return IsaacCameraRenderer(self, camera, references=references, **kwargs)
+
     def wrap_gym(
         self,
         env,
