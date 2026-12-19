@@ -15,7 +15,7 @@ Provides native support for **MuJoCo** (`attach_mujoco`) and **NVIDIA Isaac Sim 
 
 ![DLSS OFF vs DLSS ON across LIBERO, RoboTwin 2.0, RoboDojo and BiGym 2.0](assets/teaser_dlss_off_on.jpg)
 
-[Weights (HuggingFace)](https://huggingface.co/HUANGYIFEI/RobotDLSS-RT) | [Docs](#documentation) | [Upstream RobotDLSS](https://github.com/allenai/RobotDLSS) | [Paper](https://arxiv.org/abs/2612.14021) | [Website](https://allenai.github.io/RobotDLSS)
+[Weights (HuggingFace)](https://huggingface.co/HUANGYIFEI/RobotDLSS-RT) | [Docs](#documentation) | [Upstream RobotDLSS](https://github.com/allenai/RobotDLSS)
 
 ## Use it with your coding agent
 
