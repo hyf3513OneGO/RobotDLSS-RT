@@ -14,8 +14,7 @@ Three standalone weight tiers cover 34 to 100 FPS for live frame-by-frame (`T=1`
 Uses: live photorealistic rendering inside MuJoCo, Isaac Sim, SAPIEN and Gymnasium environments, policy evaluation in simulation, and fast dataset re-rendering.
 This repository holds the real-time inference engine, simulator wrappers (`MuJoCoRenderer`, `IsaacCameraRenderer`, `GymWrapper`, `StreamSession`) and CLI.
 
-[![MuJoCo](https://img.shields.io/badge/MuJoCo-1--Line%20Mount-1A73E8?style=flat-square)](#mujoco)
-[![NVIDIA Isaac Sim / Lab](https://img.shields.io/badge/NVIDIA%20Isaac%20Sim%20%2F%20Lab-1--Line%20Mount-76B900?style=flat-square&logo=nvidia&logoColor=white)](#isaac-sim--isaac-lab)
+[![MuJoCo](https://img.shields.io/badge/MuJoCo-Native%20Support-1A73E8?style=flat-square)](#mujoco) [![NVIDIA Isaac Sim / Lab](https://img.shields.io/badge/NVIDIA%20Isaac%20Sim%20%2F%20Lab-Native%20Support-76B900?style=flat-square&logo=nvidia&logoColor=white)](#isaac-sim--isaac-lab)
 
 ![DLSS OFF vs DLSS ON across LIBERO, RoboTwin 2.0, RoboDojo and BiGym 2.0](assets/teaser_dlss_off_on.jpg)
 
