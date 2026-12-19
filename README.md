@@ -8,7 +8,7 @@
 # Real-Time 512 x 512 Sim-to-Real Rendering
 
 RobotDLSS-RT is a distilled real-time sim-to-real renderer built on [allenai/RobotDLSS](https://github.com/allenai/RobotDLSS) that turns simulated robot streams into pixel-aligned 512 x 512 photorealistic frames from 1 to 8 reference photos.
-Three standalone `safetensors` tiers (`30fps` / `50fps` / `100fps`) stream live at **34–100 FPS** in **1.0–2.2 GB VRAM** on a single RTX 4090, with no 5.15B teacher required at runtime.
+Three standalone `safetensors` tiers (`30fps` / `50fps` / `100fps`) stream live at **34–100 FPS** in **1.0–2.2 GB VRAM** on a single RTX 4090.
 Provides native support for **MuJoCo** (`attach_mujoco`) and **NVIDIA Isaac Sim / Isaac Lab** (`attach_isaac`), as well as Gymnasium and custom streaming loops.
 
 [![OLab](assets/badge_olab.svg)](https://github.com/hyf3513OneGO/RobotDLSS-RT) [![MuJoCo](https://img.shields.io/badge/MuJoCo-Native%20Support-1A73E8?style=flat-square)](#mujoco) [![NVIDIA Isaac Sim / Lab](https://img.shields.io/badge/NVIDIA%20Isaac%20Sim%20%2F%20Lab-Native%20Support-76B900?style=flat-square&logo=nvidia&logoColor=white)](#isaac-sim--isaac-lab)
