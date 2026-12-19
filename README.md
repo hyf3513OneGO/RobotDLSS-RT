@@ -15,7 +15,17 @@ Provides native support for **MuJoCo** (`attach_mujoco`) and **NVIDIA Isaac Sim 
 
 ![DLSS OFF vs DLSS ON across LIBERO, RoboTwin 2.0, RoboDojo and BiGym 2.0](assets/teaser_dlss_off_on.jpg)
 
-[Weights (HuggingFace)](https://huggingface.co/HUANGYIFEI/RobotDLSS-RT) | [Docs](docs/quickstart.md) | [Upstream RobotDLSS](https://github.com/allenai/RobotDLSS) | [Paper](https://arxiv.org/abs/2612.14021) | [Website](https://allenai.github.io/RobotDLSS)
+[Weights (HuggingFace)](https://huggingface.co/HUANGYIFEI/RobotDLSS-RT) | [Docs](#documentation) | [Upstream RobotDLSS](https://github.com/allenai/RobotDLSS) | [Paper](https://arxiv.org/abs/2612.14021) | [Website](https://allenai.github.io/RobotDLSS)
+
+## Use it with your coding agent
+
+Clone this repository, open it in your coding agent and paste:
+
+```text
+Read docs/quickstart.md and docs/simulators.md in this repository and mount RobotDLSS-RT onto my MuJoCo / Isaac Sim environment.
+```
+
+The docs are plain Markdown, one task per page, with an index in [docs/llms.txt](docs/llms.txt) and the [Documentation](#documentation) table below.
 
 ## Install
 
@@ -77,7 +87,7 @@ out = model.render(
 frames = out["front"]                # (T, 512, 512, 3) uint8
 ```
 
-`rgb` is `(T, H, W, 3)` uint8, `depth` is optional `(T, H, W)` planar depth in metres, `ids` is optional `(T, H, W)` uint8 instance ids, and `cam_to_world` is optional `(4, 4)` or `(T, 4, 4)` camera pose. Pure RGB-only inputs (no depth and no camera pose) are supported directly.
+`rgb` is `(T, H, W, 3)` uint8, `depth` is optional `(T, H, W)` planar depth in metres, `ids` is optional `(T, H, W)` uint8 instance ids, and `cam_to_world` is optional `(4, 4)` or `(T, 4, 4)` camera pose. Pure RGB-only inputs (no depth and no camera pose) are supported directly. See [docs/inputs-and-references.md](docs/inputs-and-references.md) and [docs/cli.md](docs/cli.md) for full input and CLI options.
 
 ## Live simulator streaming
 
@@ -136,7 +146,7 @@ for _ in range(500):
     # real_chw_u8 = session.step_tensor(sim_rgb, depth=sim_depth, cam_to_world=c2w)
 ```
 
-During streaming, the pruned trunk runs inside a single bit-exact `torch.cuda.CUDAGraph`, depth normals and Plucker rays are computed on GPU, and a motion-adaptive exposure and texture lock suppresses static-background boiling without ghosting moving robot arms.
+During streaming, the pruned trunk runs inside a single bit-exact `torch.cuda.CUDAGraph`, depth normals and Plucker rays are computed on GPU, and a motion-adaptive exposure and texture lock suppresses static-background boiling without ghosting moving robot arms. See [docs/simulators.md](docs/simulators.md) and [docs/python-api.md](docs/python-api.md) for all simulator options.
 
 ## DLSS OFF vs DLSS ON
 
