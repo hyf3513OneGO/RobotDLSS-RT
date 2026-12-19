@@ -58,39 +58,126 @@ _PRESETS = {
     "exact":    ("anc_prev",     False, True,  False, False),
 }
 SPEEDS = ("balanced", "fast")
+TIERS = ("30fps", "50fps", "100fps")
 
 _INTERNAL_SIDE = 384
+_DEFAULT_REPO_ID = "HUANGYIFEI/RobotDLSS-RT"
+_DEFAULT_TIER = "50fps"
+_SAFETENSORS_FILENAME = "model.safetensors"
+_CONFIG_FILENAME = "config.json"
 _BUNDLE_FILENAME = "fast_robotdlss_512_bundle.pt"
 _DEFAULT_BUNDLE_REL = Path("nat512_384_cache") / _BUNDLE_FILENAME
 
 
-def _resolve_bundle(model: str | Path | None) -> Path:
-    if model is not None:
-        p = Path(model)
-        if p.is_file():
-            return p
+def _load_safetensors_bundle(weights_path: Path, config_path: Path) -> dict:
+    """Load a pickle-free safetensors + config.json tier bundle into the internal dict layout."""
+    import json
+    from safetensors.torch import load_file
+
+    cfg = json.loads(config_path.read_text(encoding="utf-8"))
+    raw_tensors = load_file(str(weights_path), device="cpu")
+
+    trunk_sd: dict[str, torch.Tensor] = {}
+    flux_sd: dict[str, torch.Tensor] = {}
+    tiny_enc_sd: dict[str, torch.Tensor] = {}
+    vae_dec_sd: dict[str, torch.Tensor] = {}
+    refiner_sd: dict[str, torch.Tensor] = {}
+    consts: dict[str, torch.Tensor] = {}
+
+    for k, v in raw_tensors.items():
+        if k.startswith("trunk."):
+            trunk_sd[k[6:]] = v
+        elif k.startswith("flux."):
+            flux_sd[k[5:]] = v
+        elif k.startswith("tiny_enc."):
+            tiny_enc_sd[k[9:]] = v
+        elif k.startswith("vae_dec."):
+            vae_dec_sd[k[8:]] = v
+        elif k.startswith("refiner_512."):
+            refiner_sd[k[12:]] = v
+        elif k.startswith("const."):
+            consts[k[6:]] = v
+
+    bundle: dict = {
+        "ss": int(cfg["ss"]),
+        "n_txt": int(cfg["n_txt"]),
+        "trunk_cfg": cfg["trunk_cfg"],
+        "flux_cfg": cfg["flux_cfg"],
+        "refiner_cfg": cfg["refiner_cfg"],
+        "default_mode": cfg["default_mode"],
+        "default_use_tiny_vae": bool(cfg["default_use_tiny_vae"]),
+        "always_use_refiner": bool(cfg.get("always_use_refiner", True)),
+        "fp8_amax": cfg.get("fp8_amax", {}),
+        "version": cfg.get("version", ""),
+        "train_step": int(cfg.get("train_step", 0)),
+        "tier": cfg.get("tier", ""),
+        "trunk_sd": trunk_sd,
+        "flux_sd": flux_sd,
+        "tiny_enc_384_sd": tiny_enc_sd,
+        "refiner_512_sd": refiner_sd,
+        **consts,
+    }
+    if cfg.get("vae_type") == "tiny":
+        bundle["tiny_vae_config"] = cfg["vae_config"]
+        bundle["tiny_dec_sd"] = vae_dec_sd
+    else:
+        bundle["half_vae_config"] = cfg["vae_config"]
+        bundle["half_dec_sd"] = vae_dec_sd
+    return bundle
+
+
+def _resolve_and_load(model: str | Path | None, tier: Optional[str] = None) -> tuple[dict, str]:
+    """Resolve and load a RobotDLSS-RT tier from safetensors dir/file, HF Hub repo, or legacy .pt bundle."""
+    if tier is not None and tier not in TIERS:
+        raise ValueError(f"tier {tier!r}: expected one of {TIERS}")
+
+    if model is None:
+        env = os.environ.get("ROBOTDLSS_RT_BUNDLE")
+        if env and Path(env).exists():
+            model = env
+        else:
+            t_cand = tier or _DEFAULT_TIER
+            for base in (Path.cwd(), Path(__file__).resolve().parent.parent):
+                st_dir = base / t_cand
+                if (st_dir / _SAFETENSORS_FILENAME).is_file() and (st_dir / _CONFIG_FILENAME).is_file():
+                    return _load_safetensors_bundle(st_dir / _SAFETENSORS_FILENAME, st_dir / _CONFIG_FILENAME), f"{t_cand}/{_SAFETENSORS_FILENAME}"
+                for rel in (Path(_BUNDLE_FILENAME), _DEFAULT_BUNDLE_REL):
+                    cand = base / rel
+                    if cand.is_file():
+                        return torch.load(cand, map_location="cpu", weights_only=False), cand.name
+            model = _DEFAULT_REPO_ID
+
+    p = Path(model)
+    if p.is_file():
+        if p.suffix == ".safetensors":
+            cfg_p = p.with_name(_CONFIG_FILENAME)
+            if not cfg_p.is_file():
+                raise FileNotFoundError(f"Missing {_CONFIG_FILENAME} next to {p}")
+            return _load_safetensors_bundle(p, cfg_p), p.name
+        return torch.load(p, map_location="cpu", weights_only=False), p.name
+
+    if p.is_dir():
+        if (p / _SAFETENSORS_FILENAME).is_file() and (p / _CONFIG_FILENAME).is_file():
+            return _load_safetensors_bundle(p / _SAFETENSORS_FILENAME, p / _CONFIG_FILENAME), f"{p.name}/{_SAFETENSORS_FILENAME}"
+        t_sub = p / (tier or _DEFAULT_TIER)
+        if (t_sub / _SAFETENSORS_FILENAME).is_file() and (t_sub / _CONFIG_FILENAME).is_file():
+            return _load_safetensors_bundle(t_sub / _SAFETENSORS_FILENAME, t_sub / _CONFIG_FILENAME), f"{t_sub.name}/{_SAFETENSORS_FILENAME}"
         cand = p / _BUNDLE_FILENAME
         if cand.is_file():
-            return cand
-        # Support HuggingFace Hub repo IDs (e.g. "org/robotdlss-rt-512")
-        s = str(model)
-        if "/" in s and not s.startswith(("/", ".", "~")) and ":" not in s:
-            from huggingface_hub import hf_hub_download
+            return torch.load(cand, map_location="cpu", weights_only=False), cand.name
+        raise FileNotFoundError(f"No {_SAFETENSORS_FILENAME} or {_BUNDLE_FILENAME} found in {p}")
 
-            return Path(hf_hub_download(repo_id=s, filename=_BUNDLE_FILENAME))
-        raise FileNotFoundError(f"RobotDLSS-RT bundle not found at {model!r}")
-    env = os.environ.get("ROBOTDLSS_RT_BUNDLE")
-    if env and Path(env).is_file():
-        return Path(env)
-    for base in (Path.cwd(), Path(__file__).resolve().parent.parent):
-        for rel in (Path(_BUNDLE_FILENAME), _DEFAULT_BUNDLE_REL):
-            cand = base / rel
-            if cand.is_file():
-                return cand
-    raise FileNotFoundError(
-        f"Could not locate {_BUNDLE_FILENAME}. Pass model='/path/to/{_BUNDLE_FILENAME}' "
-        "(or a HuggingFace Hub repo id) or set the ROBOTDLSS_RT_BUNDLE environment variable."
-    )
+    # HuggingFace Hub repo ID (e.g. "HUANGYIFEI/RobotDLSS-RT")
+    s = str(model)
+    if "/" in s and not s.startswith(("/", ".", "~")) and ":" not in s:
+        from huggingface_hub import hf_hub_download
+
+        t_name = tier or _DEFAULT_TIER
+        cfg_file = Path(hf_hub_download(repo_id=s, filename=f"{t_name}/{_CONFIG_FILENAME}"))
+        wt_file = Path(hf_hub_download(repo_id=s, filename=f"{t_name}/{_SAFETENSORS_FILENAME}"))
+        return _load_safetensors_bundle(wt_file, cfg_file), f"{s}:{t_name}"
+
+    raise FileNotFoundError(f"RobotDLSS-RT weights not found at {model!r}")
 
 
 def _to_opengl(c2w: np.ndarray, T: int, convention: str) -> np.ndarray:
@@ -891,23 +978,17 @@ class RobotDLSS:
         r_ch = tuple(r_cfg.get("ch", (32, 64, 96)))
         r_sch = tuple(r_cfg.get("sch", (24, 48, 64)))
         want_refiner = ("refiner_512_sd" in bundle) and (speed == "balanced" or bundle.get("always_use_refiner", False))
-        if use_tiny_vae and "tiny_vae_config" in bundle:
-            if want_refiner:
-                self._razor_dec = HalfRefinerDecoder512(
-                    bundle["tiny_vae_config"], bundle["tiny_dec_sd"], bundle["refiner_512_sd"],
-                    refiner_ch=r_ch, refiner_sch=r_sch,
-                )
-                self._use_refiner = True
-            else:
-                self._razor_dec = RazorDecoder512(bundle["tiny_vae_config"], bundle["tiny_dec_sd"])
-        elif want_refiner:
+        use_tiny = (use_tiny_vae and "tiny_vae_config" in bundle) or ("half_vae_config" not in bundle)
+        vae_cfg = bundle["tiny_vae_config"] if use_tiny else bundle["half_vae_config"]
+        vae_sd = bundle["tiny_dec_sd"] if use_tiny else bundle["half_dec_sd"]
+        if want_refiner:
             self._razor_dec = HalfRefinerDecoder512(
-                bundle["half_vae_config"], bundle["half_dec_sd"], bundle["refiner_512_sd"],
+                vae_cfg, vae_sd, bundle["refiner_512_sd"],
                 refiner_ch=r_ch, refiner_sch=r_sch,
             )
             self._use_refiner = True
         else:
-            self._razor_dec = RazorDecoder512(bundle["half_vae_config"], bundle["half_dec_sd"])
+            self._razor_dec = RazorDecoder512(vae_cfg, vae_sd)
         self._razor_dec = self._razor_dec.to(self.device, dtype=torch.float16).to(memory_format=torch.channels_last).eval()
 
         # Precompute internal-grid RoPE tables (24x24=576 for 384; 16x16=256 for 256)
@@ -992,24 +1073,27 @@ class RobotDLSS:
         cls,
         model: str | Path | None = None,
         *,
+        tier: Optional[str] = None,
         device: str = "cuda",
         speed: str = "balanced",
         seed: int = 0,
         log: Callable[[str], None] = print,
         **_unused,
     ) -> "RobotDLSS":
-        """Load RobotDLSS-RT from the standalone bundle.
+        """Load RobotDLSS-RT from HuggingFace Hub, a safetensors tier directory, or a legacy ``.pt`` bundle.
 
-        ``speed``:
-          - ``"balanced"`` (default): smoothest anti-flicker lighting for live simulators & moving cameras (~34-40 FPS)
-          - ``"fast"``:               highest throughput for batch rendering & static cameras (~44-50 FPS)
+        Examples::
+
+            RobotDLSS.from_pretrained("HUANGYIFEI/RobotDLSS-RT", tier="50fps")
+            RobotDLSS.from_pretrained(tier="100fps")
+            RobotDLSS.from_pretrained("/path/to/50fps")
+            RobotDLSS.from_pretrained("/path/to/robotdlss_rt_50fps.pt")
         """
         t0 = time.time()
-        bundle_path = _resolve_bundle(model)
-        bundle = torch.load(bundle_path, map_location="cpu", weights_only=False)
+        bundle, label = _resolve_and_load(model, tier=tier)
         inst = cls(bundle, device=device, speed=speed, seed=seed, log=log)
         dev_name = torch.cuda.get_device_name(inst.device) if inst.device.type == "cuda" else "cpu"
-        log(f"[robotdlss-rt] loaded {bundle_path.name} in {time.time() - t0:.1f}s ({dev_name}, speed={speed})")
+        log(f"[robotdlss-rt] loaded {label} in {time.time() - t0:.1f}s ({dev_name}, speed={speed})")
         return inst
 
     def _reset_trunk_caches(self) -> None:

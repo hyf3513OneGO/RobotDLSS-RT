@@ -9,7 +9,7 @@ This repository holds the real-time inference engine, simulator wrappers (`MuJoC
 
 ![DLSS OFF vs DLSS ON across LIBERO, RoboTwin 2.0, RoboDojo and BiGym 2.0](assets/teaser_dlss_off_on.jpg)
 
-[Upstream RobotDLSS](https://github.com/allenai/RobotDLSS) | [Paper](https://arxiv.org/abs/2612.14021) | [Website](https://allenai.github.io/RobotDLSS) | [Upstream Model](https://huggingface.co/allenai/RobotDLSS)
+[Weights (HuggingFace)](https://huggingface.co/HUANGYIFEI/RobotDLSS-RT) | [Upstream RobotDLSS](https://github.com/allenai/RobotDLSS) | [Paper](https://arxiv.org/abs/2612.14021) | [Website](https://allenai.github.io/RobotDLSS)
 
 ## Install
 
@@ -36,20 +36,24 @@ pip install "robotdlss @ git+https://github.com/allenai/RobotDLSS"
 pip install -e ".[mujoco,dev]"
 ```
 
-Point `RobotDLSS.from_pretrained(...)` to any of the three standalone `.pt` weight bundles (1.16 to 2.19 GB), or set `ROBOTDLSS_RT_BUNDLE`:
+Weights are hosted on HuggingFace Hub as pickle-free `safetensors` + `config.json` ([`HUANGYIFEI/RobotDLSS-RT`](https://huggingface.co/HUANGYIFEI/RobotDLSS-RT)) and downloaded automatically on first use (1.14 to 2.18 GB per tier):
 
-```bash
-export ROBOTDLSS_RT_BUNDLE=/path/to/robotdlss_rt_50fps.pt
+```python
+from robotdlss_rt import RobotDLSS
+
+model = RobotDLSS.from_pretrained("HUANGYIFEI/RobotDLSS-RT", tier="50fps")  # "30fps" | "50fps" | "100fps"
 ```
 
-No separate teacher checkpoint or FLUX.2 [klein] 4B download is needed: each bundle contains the pruned trunk, source latent encoder, static FP8 FLUX core, distilled VAE decoder and 512 x 512 sim-guided refiner.
+You can also pass a local tier directory (`30fps/`, `50fps/`, `100fps/`), a `model.safetensors` path, a legacy `.pt` bundle, or set `ROBOTDLSS_RT_BUNDLE`.
+
+No separate teacher checkpoint or FLUX.2 [klein] 4B download is needed: each tier contains the pruned trunk, source latent encoder, static FP8 FLUX core, distilled VAE decoder and 512 x 512 sim-guided refiner.
 
 ## Render
 
 Command line (any upstream RobotDLSS clip folder works, for example the `lab_clip` from `hf download allenai/RobotDLSS examples/lab_clip.tar`):
 
 ```bash
-robotdlss-rt render examples/lab_clip -o out/lab_clip --model /path/to/robotdlss_rt_50fps.pt
+robotdlss-rt render examples/lab_clip -o out/lab_clip --model HUANGYIFEI/RobotDLSS-RT --tier 50fps
 ```
 
 Python (drop-in compatible with `allenai/RobotDLSS`):
@@ -57,7 +61,7 @@ Python (drop-in compatible with `allenai/RobotDLSS`):
 ```python
 from robotdlss_rt import RobotDLSS, View
 
-model = RobotDLSS.from_pretrained("/path/to/robotdlss_rt_50fps.pt")
+model = RobotDLSS.from_pretrained("HUANGYIFEI/RobotDLSS-RT", tier="50fps")
 out = model.render(
     views=[View(rgb=rgb, depth=depth, ids=ids, focal=fx, cam_to_world=c2w, static=True, name="front")],
     references="my_clip/refs",       # a folder with refs.json, or a single image path / ndarray
@@ -77,7 +81,7 @@ frames = out["front"]                # (T, 512, 512, 3) uint8
 import mujoco
 from robotdlss_rt import RobotDLSS
 
-model = RobotDLSS.from_pretrained("/path/to/robotdlss_rt_50fps.pt")
+model = RobotDLSS.from_pretrained("HUANGYIFEI/RobotDLSS-RT", tier="50fps")
 renderer = model.attach_mujoco(mj_model, camera="agentview", references="ref0.jpg")
 
 renderer.reset()                         # call on episode reset (<0.01 ms)
@@ -91,7 +95,7 @@ for _ in range(500):
 ```python
 from robotdlss_rt import RobotDLSS
 
-model = RobotDLSS.from_pretrained("/path/to/robotdlss_rt_100fps.pt")
+model = RobotDLSS.from_pretrained("HUANGYIFEI/RobotDLSS-RT", tier="100fps")
 env = model.wrap_gym(raw_env, references="ref0.jpg", fovy=50.0)
 
 obs, info = env.reset()
@@ -135,14 +139,14 @@ Zoomed crops of small manipulation-critical structures (Franka wrist buttons, co
 
 Measured on one RTX 4090 through live frame-by-frame `session.step()` (`T=1`, 512 x 512 output, with `SimGuidedRefiner512` and `TextureLock` enabled), after warm-up. PSNR is measured at native 512 x 512 against the 5.15B upstream RobotDLSS teacher across 19 unseen validation clips covering 14 robotics benchmarks.
 
-| weight bundle | size | architecture | LIBERO live (512 RGB+Depth+Pose) | RoboTwin 2.0 (RGB+Pose) | RoboDojo (pure RGB) | peak VRAM | 14-bench 512 px PSNR | static `sTD` |
+| tier (`HUANGYIFEI/RobotDLSS-RT`) | size (`safetensors`) | architecture | LIBERO live (512 RGB+Depth+Pose) | RoboTwin 2.0 (RGB+Pose) | RoboDojo (pure RGB) | peak VRAM | 14-bench 512 px PSNR | static `sTD` |
 |---|---|---|---|---|---|---|---|---|
-| upstream RobotDLSS (teacher) | ~13 GB | 5.15B @ 512 | ~2.7 FPS (batch) | — | — | ~20 GB | reference | — |
-| `robotdlss_rt_30fps.pt` | 2.19 GB | 1.08B @ 384 (10D+8B, 5D+6S, AncPrev, HalfVAE + 0.91M Refiner) | 34.0 FPS (29.4 ms) | 36.1 FPS (27.7 ms) | 36.0 FPS (27.8 ms) | 2.09–2.23 GB | 27.23 dB | 0.31–0.41 |
-| `robotdlss_rt_50fps.pt` | 1.59 GB | 0.78B @ 384 (8D+6B, 4D+4S, QPrev, TinyVAE + 0.25M Refiner) | 49.5 FPS (20.2 ms) | 54.0 FPS (18.5 ms) | 53.9 FPS (18.6 ms) | 1.55–1.64 GB | 26.39 dB | 0.35–0.41 |
-| `robotdlss_rt_100fps.pt` | 1.16 GB | 0.57B @ 256 (6D+4B, 3D+4S, AncOnly, TinyVAE + 0.25M Refiner) | 89.1 FPS (11.2 ms) | 100.1 FPS (9.99 ms) | 99.8 FPS (10.0 ms) | 1.00–1.10 GB | 23.57 dB | 0.41–0.47 |
+| upstream RobotDLSS (teacher, `balanced`, batch) | ~13 GB | 5.15B @ 512 | 2.76 FPS (362 ms) | 2.78 FPS (359 ms) | 2.78 FPS (359 ms) | 19.03–19.05 GB | reference (GT) | 0.70–1.30 |
+| [`30fps`](https://huggingface.co/HUANGYIFEI/RobotDLSS-RT/tree/main/30fps) | 2.18 GB | 1.08B @ 384 (10D+8B, 5D+6S, AncPrev, HalfVAE + 0.91M Refiner) | 34.0 FPS (29.4 ms) | 36.1 FPS (27.7 ms) | 36.0 FPS (27.8 ms) | 2.09–2.23 GB | 27.23 dB | 0.31–0.41 |
+| [`50fps`](https://huggingface.co/HUANGYIFEI/RobotDLSS-RT/tree/main/50fps) | 1.56 GB | 0.78B @ 384 (8D+6B, 4D+4S, QPrev, TinyVAE + 0.25M Refiner) | 49.5 FPS (20.2 ms) | 54.0 FPS (18.5 ms) | 53.9 FPS (18.6 ms) | 1.55–1.64 GB | 26.39 dB | 0.35–0.41 |
+| [`100fps`](https://huggingface.co/HUANGYIFEI/RobotDLSS-RT/tree/main/100fps) | 1.14 GB | 0.57B @ 256 (6D+4B, 3D+4S, AncOnly, TinyVAE + 0.25M Refiner) | 89.1 FPS (11.2 ms) | 100.1 FPS (9.99 ms) | 99.8 FPS (10.0 ms) | 1.00–1.10 GB | 23.57 dB | 0.41–0.47 |
 
-Loading a bundle automatically configures the internal grid size (384 or 256), trunk and FLUX depth/width, decoder, refiner channels and default temporal KV mode. First-time warm-up (`torch.compile` + CUDA graph capture) takes 45 to 75 seconds on RTX 4090; subsequent steps run at the steady-state rates above. Run `robotdlss-rt bench --model <bundle.pt>` to measure throughput on your GPU.
+Loading a tier automatically configures the internal grid size (384 or 256), trunk and FLUX depth/width, decoder, refiner channels and default temporal KV mode. First-time warm-up (`torch.compile` + CUDA graph capture) takes 45 to 75 seconds on RTX 4090; subsequent steps run at the steady-state rates above. Run `robotdlss-rt bench --model HUANGYIFEI/RobotDLSS-RT --tier 50fps` to measure throughput on your GPU.
 
 All three tiers are jointly distilled across 14 benchmarks spanning 5 simulation engines (BiGym 2.0, HumanoidBench/HMG, LocoManiLab, LIBERO, RoboTwin 2.0, RoboDojo, RoboCasa, SimplerEnv WidowX and Google, CALVIN, ManiSkill 3, RLBench, ALOHA Sim, Meta-World MT50 and MolmoSpaces) with depth and pose dropout during training.
 
@@ -177,8 +181,8 @@ All three tiers are jointly distilled across 14 benchmarks spanning 5 simulation
 | OS | Linux |
 | Python | 3.10 or newer; 3.12 tested |
 | PyTorch | 2.6 or newer with CUDA 12.x |
-| Other libraries | `robotdlss` (upstream), `diffusers`, `transformers < 5`, `opencv-python`, `numpy` |
-| Disk | 1.16 to 2.19 GB per weight bundle |
+| Other libraries | `robotdlss` (upstream), `safetensors`, `huggingface_hub`, `diffusers`, `transformers < 5`, `opencv-python`, `numpy` |
+| Disk | 1.14 to 2.18 GB per weight tier |
 
 There is no CPU mode for practical use. CPU unit tests (`python -m unittest discover -s tests`) run without a GPU or weight files.
 
@@ -188,7 +192,7 @@ There is no CPU mode for practical use. CPU unit tests (`python -m unittest disc
 |---|---|
 | `robotdlss_rt/` | public package: `api.py` (`RobotDLSS`, `StreamSession`, GPU `TextureLock`), `_models.py` (multi-tier pruned trunk, single-graph `T=1`, static FP8 FLUX, `SimGuidedRefiner512`), `sim.py` (`MuJoCoRenderer`, `GymWrapper`), `cli.py` |
 | `examples/` | runnable examples for MuJoCo, Gymnasium, custom streaming loops and offline clip rendering |
-| `tests/` | CPU unit tests and GPU end-to-end tests (`5/5` passing across all three weight tiers) |
+| `tests/` | CPU unit tests and GPU end-to-end tests (`6/6` passing across all three weight tiers) |
 | `assets/` | DLSS OFF vs ON teaser and three-tier visual comparisons |
 
 ## Citation

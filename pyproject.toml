@@ -17,6 +17,7 @@ dependencies = [
   "diffusers>=0.39",
   "transformers>=4.57,<5",
   "huggingface_hub>=0.34",
+  "safetensors>=0.4",
 ]
 
 [project.optional-dependencies]
