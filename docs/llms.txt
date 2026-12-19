@@ -1,0 +1,23 @@
+# RobotDLSS-RT
+
+> RobotDLSS-RT is a distilled real-time sim-to-real neural renderer built on `allenai/RobotDLSS`. It converts simulated robot RGB streams (plus optional depth, instance ids and camera poses) into pixel-aligned 512 x 512 photorealistic frames using 1 to 8 reference photos. Three standalone `safetensors` weight tiers (`30fps`, `50fps`, `100fps`) hosted at HuggingFace `HUANGYIFEI/RobotDLSS-RT` stream live (`T=1`) at 34–100 FPS in 1.0–2.2 GB VRAM on a single RTX 4090, with native adapters for MuJoCo (`attach_mujoco`), NVIDIA Isaac Sim / Isaac Lab (`attach_isaac`), and Gymnasium (`wrap_gym`).
+
+Every page is plain Markdown and self-contained. Start with `quickstart.md` for installation and first render, `simulators.md` for live MuJoCo / Isaac Sim / Gym mounting, and `python-api.md` for exact signatures.
+
+Key facts:
+
+- Choose a tier via `RobotDLSS.from_pretrained("HUANGYIFEI/RobotDLSS-RT", tier="50fps")` (`"30fps"`, `"50fps"`, or `"100fps"`). Loading a tier automatically configures resolution (384 or 256 internal -> 512 output), trunk/FLUX architecture, decoder, refiner, and temporal KV mode.
+- Depth is planar z in metres (not ray distance); `0`, `inf`, or `nan` mean no hit. Depth and camera pose are both optional (pure RGB-only streaming is supported directly).
+- Camera poses are camera-to-world `(4, 4)` matrices. Declare `convention="opengl"` for MuJoCo and Isaac Sim USD cameras, or `convention="opencv"` for ROS / OpenCV camera frames.
+- Call `reset()` on `StreamSession`, `MuJoCoRenderer`, or `IsaacCameraRenderer` at the start of every episode (`<0.01 ms`) to refresh the temporal anchor.
+- For GPU-resident RL / VLA policies (such as Isaac Lab), use `session.step_tensor(...)` or `renderer.render_tensor()` to avoid CPU-GPU round-trips.
+- First-time warm-up (`torch.compile` + CUDA graph capture) takes 45–75 seconds on RTX 4090; subsequent steps run at steady-state 34–100 FPS.
+
+## Docs
+
+- [Quickstart](quickstart.md): Install, pick a weight tier (`30fps` / `50fps` / `100fps`), run your first offline render and live stream, and benchmark your GPU.
+- [Simulators](simulators.md): Native integration guides for MuJoCo (`attach_mujoco`), NVIDIA Isaac Sim & Isaac Lab (`attach_isaac`), Gymnasium (`wrap_gym`), and custom simulators (`stream`).
+- [Inputs and references](inputs-and-references.md): Exact shapes, dtypes, depth/pose conventions, pure RGB-only mode, and reference photo / `refs.json` setup.
+- [Python API](python-api.md): Exact signatures, arguments, and return values of all public classes and methods.
+- [Command line](cli.md): `robotdlss-rt render` and `robotdlss-rt bench` flags and usage examples.
+- [Troubleshooting](troubleshooting.md): Offline weights, HuggingFace Hub, `torch.compile` caching, `transformers < 5`, camera conventions, and VRAM tips.

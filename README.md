@@ -15,7 +15,7 @@ Provides native support for **MuJoCo** (`attach_mujoco`) and **NVIDIA Isaac Sim 
 
 ![DLSS OFF vs DLSS ON across LIBERO, RoboTwin 2.0, RoboDojo and BiGym 2.0](assets/teaser_dlss_off_on.jpg)
 
-[Weights (HuggingFace)](https://huggingface.co/HUANGYIFEI/RobotDLSS-RT) | [Upstream RobotDLSS](https://github.com/allenai/RobotDLSS) | [Paper](https://arxiv.org/abs/2612.14021) | [Website](https://allenai.github.io/RobotDLSS)
+[Weights (HuggingFace)](https://huggingface.co/HUANGYIFEI/RobotDLSS-RT) | [Docs](docs/quickstart.md) | [Upstream RobotDLSS](https://github.com/allenai/RobotDLSS) | [Paper](https://arxiv.org/abs/2612.14021) | [Website](https://allenai.github.io/RobotDLSS)
 
 ## Install
 
@@ -199,6 +199,18 @@ All three tiers are jointly distilled across 14 benchmarks spanning 5 simulation
 
 </details>
 
+## Documentation
+
+| page | what it covers |
+|---|---|
+| [docs/quickstart.md](docs/quickstart.md) | installation, tier selection, first render and GPU benchmark |
+| [docs/simulators.md](docs/simulators.md) | native mounting for MuJoCo, NVIDIA Isaac Sim / Isaac Lab, Gymnasium and custom loops |
+| [docs/inputs-and-references.md](docs/inputs-and-references.md) | `View` inputs, depth/pose conventions, pure RGB-only mode and `refs.json` |
+| [docs/python-api.md](docs/python-api.md) | exact signatures and return values of all public classes and methods |
+| [docs/cli.md](docs/cli.md) | `robotdlss-rt render` and `robotdlss-rt bench` flags and usage |
+| [docs/troubleshooting.md](docs/troubleshooting.md) | offline mode, `torch.compile` cache, camera conventions and VRAM tips |
+| [docs/llms.txt](docs/llms.txt) | concise documentation index for coding agents |
+
 ## Requirements
 
 | item | requirement |
@@ -218,6 +230,7 @@ There is no CPU mode for practical use. CPU unit tests (`python -m unittest disc
 | path | content |
 |---|---|
 | `robotdlss_rt/` | public package: `api.py` (`RobotDLSS`, `StreamSession`, GPU `TextureLock`), `_models.py` (multi-tier pruned trunk, single-graph `T=1`, static FP8 FLUX, `SimGuidedRefiner512`), `sim.py` (`MuJoCoRenderer`, `IsaacCameraRenderer`, `GymWrapper`), `cli.py` |
+| `docs/` | plain-Markdown documentation (`quickstart`, `simulators`, `inputs-and-references`, `python-api`, `cli`, `troubleshooting`, `llms.txt`) |
 | `examples/` | runnable examples for MuJoCo, Isaac Sim / Isaac Lab, Gymnasium, custom streaming loops and offline clip rendering |
 | `tests/` | CPU unit tests and GPU end-to-end tests (`7/7` passing across all three weight tiers) |
 | `assets/` | DLSS OFF vs ON teaser and three-tier visual comparisons |
