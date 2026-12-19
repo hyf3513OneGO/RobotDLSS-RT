@@ -1,40 +1,52 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 416 240" width="416" height="240" aria-label="OLab">
-  <!-- Curled-up sleeping yellow kitty forming the 'O' of OLab (centered around x=82, y=122) -->
-  <g id="curled_cat_o">
-    <!-- Left & right cat ears peeking above the curled head -->
-    <path d="M 42,90 L 36,57 Q 36,50 43,53 L 68,69 Z" fill="#F5C518" />
-    <path d="M 44,82 L 42,61 L 60,72 Z" fill="#F0529C" opacity="0.55" />
-    <path d="M 96,69 L 119,53 Q 126,50 126,57 L 120,90 Z" fill="#F5C518" />
-    <path d="M 103,72 L 120,61 L 118,82 Z" fill="#F0529C" opacity="0.55" />
+  <!-- Top-down (bird's-eye) curled-up sleeping yellow cat forming an iconic ring 'O' -->
+  <g id="topdown_curled_cat_o">
+    <!-- Main curved C-shaped cat back seen from above (forms the outer ring of 'O', open center hole!) -->
+    <path
+      d="M 52,88
+         C 76,56 126,64 136,104
+         C 146,142 118,178 78,177
+         C 52,176 32,158 29,134
+         C 27,118 35,104 46,98
+         C 45,112 48,128 58,139
+         C 71,153 96,154 108,138
+         C 118,124 114,100 97,93
+         C 84,88 70,92 62,100 Z"
+      fill="#F5C518"
+    />
 
-    <!-- Curled circular kitty body forming a crisp 'O' silhouette -->
-    <circle cx="82" cy="122" r="56" fill="#F5C518" />
-    <!-- Subtle darker golden-amber back curl / tail wrap for depth & 'O' ring feel -->
-    <path d="M 82,178 A 56,56 0 1,1 136,108 Q 134,132 114,140 Q 98,146 84,142 Q 112,150 116,122 A 34,34 0 1,0 50,132 Q 56,158 82,162 Z" fill="#EAB308" opacity="0.55" />
+    <!-- Graceful tapering tail curling from the lower-left hip up to tuck near the nose (completes the 'O'!) -->
+    <path
+      d="M 50,152
+         C 36,145 27,131 30,115
+         C 33,100 44,90 57,89
+         C 63,88 67,93 64,98
+         C 61,102 54,102 49,107
+         C 42,114 42,126 48,135
+         C 53,142 60,145 66,148 Z"
+      fill="#EAB308"
+    />
 
-    <!-- Soft cream-yellow inner tummy / cozy curl -->
-    <ellipse cx="86" cy="134" rx="28" ry="22" fill="#FEF3C7" opacity="0.65" />
+    <!-- Top-down cat head tucked at upper-left of the ring (nose pointing inward toward the tail tip) -->
+    <ellipse cx="62" cy="94" rx="24" ry="20" transform="rotate(-24 62 94)" fill="#F5C518" />
+    <!-- Two top-down cat ears pointing outward/back along the top-left curve -->
+    <path d="M 42,88 L 30,66 Q 29,61 35,62 L 56,74 Z" fill="#F5C518" />
+    <path d="M 43,83 L 36,68 L 51,76 Z" fill="#D97706" opacity="0.45" />
+    <path d="M 62,74 L 68,51 Q 70,46 75,50 L 84,72 Z" fill="#F5C518" />
+    <path d="M 66,71 L 71,56 L 79,71 Z" fill="#D97706" opacity="0.45" />
 
-    <!-- Curled tail wrapping neatly along the bottom-right edge -->
-    <path d="M 122,152 Q 108,176 74,175 Q 54,174 48,164 Q 44,156 54,154 Q 64,152 78,158 Q 102,162 114,144 Z" fill="#F5C518" stroke="#B45309" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- Subtle top-down tabby stripes curving across the arched back (right & bottom) -->
+    <path d="M 118,86 Q 110,94 103,97" fill="none" stroke="#B45309" stroke-width="4.2" stroke-linecap="round" opacity="0.55" />
+    <path d="M 131,110 Q 120,114 113,115" fill="none" stroke="#B45309" stroke-width="4.2" stroke-linecap="round" opacity="0.55" />
+    <path d="M 129,138 Q 118,135 111,132" fill="none" stroke="#B45309" stroke-width="4.2" stroke-linecap="round" opacity="0.55" />
+    <path d="M 108,164 Q 102,155 98,148" fill="none" stroke="#B45309" stroke-width="4.2" stroke-linecap="round" opacity="0.55" />
+    <!-- Subtle tail stripes -->
+    <path d="M 33,128 Q 39,126 43,124" fill="none" stroke="#B45309" stroke-width="3.2" stroke-linecap="round" opacity="0.5" />
+    <path d="M 39,106 Q 44,108 48,110" fill="none" stroke="#B45309" stroke-width="3.2" stroke-linecap="round" opacity="0.5" />
 
-    <!-- Cute tucked sleeping head (upper-left inside the curl) -->
-    <ellipse cx="78" cy="108" rx="34" ry="27" fill="#F5C518" />
-    <!-- Soft forehead tabby stripes -->
-    <path d="M 73,83 L 74,92 M 81,82 L 81,92 M 89,84 L 87,92" stroke="#B45309" stroke-width="3.2" stroke-linecap="round" opacity="0.7" />
-    <!-- Cozy closed sleeping eyes (gentle downward-curved U arcs) -->
-    <path d="M 59,108 Q 66,115 73,108" fill="none" stroke="#451A03" stroke-width="3.8" stroke-linecap="round" />
-    <path d="M 85,108 Q 92,115 99,108" fill="none" stroke="#451A03" stroke-width="3.8" stroke-linecap="round" />
-    <!-- Rosy cheeks -->
-    <ellipse cx="55" cy="115" rx="5.5" ry="3.2" fill="#F0529C" opacity="0.45" />
-    <ellipse cx="103" cy="115" rx="5.5" ry="3.2" fill="#F0529C" opacity="0.45" />
-    <!-- Tiny pink button nose + cozy 'w' mouth -->
-    <path d="M 75,115 L 83,115 L 79,120 Z" fill="#F0529C" />
-    <path d="M 72,122 Q 75.5,126 79,122 Q 82.5,126 86,122" fill="none" stroke="#451A03" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
-    <!-- Tiny tucked paw under chin -->
-    <ellipse cx="66" cy="136" rx="11" ry="7.5" fill="#FEF3C7" stroke="#B45309" stroke-width="2.2" />
-    <ellipse cx="92" cy="136" rx="11" ry="7.5" fill="#FEF3C7" stroke="#B45309" stroke-width="2.2" />
+    <!-- Subtle tiny pink nose tip tucked inward toward the center curl -->
+    <circle cx="71" cy="108" r="3.4" fill="#F0529C" />
   </g>
 
   <!-- 'Lab' wordmark in matching warm golden yellow (#F5C518) -->
