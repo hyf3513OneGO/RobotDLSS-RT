@@ -1,5 +1,6 @@
 <p>
-  <img align="right" src="assets/olab_logo_header.svg" alt="OLab" height="92">
+  <img align="right" src="assets/olab_logo_light.svg#gh-light-mode-only" alt="OLab" height="92">
+  <img align="right" src="assets/olab_logo_dark.svg#gh-dark-mode-only" alt="OLab" height="92">
   <img src="assets/robotdlss_rt_logo_light.svg#gh-light-mode-only" alt="RobotDLSS-RT" height="92">
   <img src="assets/robotdlss_rt_logo_dark.svg#gh-dark-mode-only" alt="RobotDLSS-RT" height="92">
 </p>

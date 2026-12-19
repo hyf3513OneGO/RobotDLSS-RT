@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 416 240" width="416" height="240" aria-label="OLab">
+  <!-- Plump top-down curled sleeping cat (photo-inspired) with small cozy center hole & petite tucked ears -->
+  <g id="plump_curled_cat_o">
+    <!-- Plump outer circular body with a small, clean cozy negative-space center hole -->
+    <path
+      fill-rule="evenodd"
+      fill="#D97706"
+      d="M 82,64
+         A 58,58 0 1,1 81.99,64 Z
+         M 83,103
+         C 71,103 63,112 64,123
+         C 65,134 74,141 85,140
+         C 96,139 103,130 102,119
+         C 101,109 93,103 83,103 Z"
+    />
+
+    <!-- Petite, soft cat ears tucked neatly at the lower-right head contour (matching the photo!) -->
+    <path d="M 127,138 L 143,134 Q 146,134 144,139 L 132,154 Z" fill="#D97706" />
+    <path d="M 131,141 L 141,138 L 134,149 Z" fill="#F0529C" opacity="0.55" />
+    <path d="M 134,116 L 146,110 Q 149,110 148,115 L 138,128 Z" fill="#D97706" />
+    <path d="M 136,118 L 144,114 L 139,124 Z" fill="#F0529C" opacity="0.5" />
+
+    <!-- Soft spiral fold line where the curled tail/haunch tucks over the forehead (exact photo gesture!) -->
+    <path
+      d="M 129,94
+         C 122,102 110,104 100,104
+         C 93,104 88,101 84,96"
+      fill="none"
+      stroke="#451A03"
+      stroke-width="3.2"
+      stroke-linecap="round"
+      opacity="0.55"
+    />
+    <!-- Graceful tail wrap sweeping around the upper-right edge -->
+    <path
+      d="M 82,64
+         C 108,64 130,80 137,104
+         C 132,96 122,92 110,92
+         C 96,92 86,84 82,74 Z"
+      fill="#B45309"
+      opacity="0.65"
+    />
+    <!-- Subtle neck/head tuck line at lower-right -->
+    <path
+      d="M 103,128
+         C 108,136 112,146 108,158"
+      fill="none"
+      stroke="#451A03"
+      stroke-width="2.8"
+      stroke-linecap="round"
+      opacity="0.45"
+    />
+    <!-- Tiny peaceful closed sleeping eye on the tucked head -->
+    <path
+      d="M 116,127 Q 120,132 125,129"
+      fill="none"
+      stroke="#451A03"
+      stroke-width="2.6"
+      stroke-linecap="round"
+      opacity="0.7"
+    />
+    <!-- Subtle tabby curve marks on the plump left/top back -->
+    <path d="M 33,102 Q 42,106 49,107" fill="none" stroke="#451A03" stroke-width="3.4" stroke-linecap="round" opacity="0.55" />
+    <path d="M 29,124 Q 39,125 46,124" fill="none" stroke="#451A03" stroke-width="3.4" stroke-linecap="round" opacity="0.55" />
+    <path d="M 38,146 Q 46,143 52,139" fill="none" stroke="#451A03" stroke-width="3.4" stroke-linecap="round" opacity="0.55" />
+  </g>
+
+  <!-- 'Lab' wordmark in matching warm golden yellow (#F5C518) -->
+  <g id="olab_wordmark" fill="#D97706" transform="translate(22, 0)">
+    <!-- L (x=156..220, y=66..174, stem=20) -->
+    <path d="M 156,66 h 20 v 88.8 h 44 V 174 h -64 Z" />
+    <!-- a (x=226..292, x-height y=92..176) -->
+    <path fill-rule="evenodd" d="M 260,92 q 16,0 24.5,8.2 8.5,8.2 8.5,24.8 V 174 h -18.5 v -11.5 q -5.2,6.8 -12.2,10.2 -7,3.4 -15.8,3.4 -12.2,0 -19.8,-6.6 -7.6,-6.6 -7.6,-18.2 0,-12.2 8.6,-18.4 8.6,-6.2 25.3,-6.2 h 21.5 v -3.2 q 0,-8 -4.4,-12.1 -4.4,-4.1 -12.6,-4.1 -7.6,0 -12.5,3.2 -4.9,3.2 -6.8,9.2 l -17.6,-4.2 q 3.4,-11.4 12.8,-17.5 9.4,-6.0 26.6,-6.0 z M 251.5,160.2 q 9.6,0 16.2,-5.2 6.6,-5.2 6.8,-13.5 v -3.5 h -19.8 q -8.6,0 -12.8,2.6 -4.2,2.6 -4.2,7.8 0,5.6 3.7,8.7 3.7,3.1 10.1,3.1 z" />
+    <!-- b (x=308..385, ascender y=66..176) -->
+    <path fill-rule="evenodd" d="M 308,66 h 19.5 v 37.5 q 6.2,-11.5 20.5,-11.5 11.4,0 19.8,5.6 8.4,5.6 13.0,15.3 4.6,9.7 4.6,21.8 0,12.1 -4.7,21.8 -4.7,9.7 -13.1,15.2 -8.4,5.5 -19.6,5.5 -14.5,0 -21.2,-11.2 V 174 H 308 Z M 345.5,158.6 q 10.2,0 15.8,-6.6 5.6,-6.6 5.6,-17.3 0,-10.7 -5.6,-17.3 -5.6,-6.6 -15.8,-6.6 -9.8,0 -15.2,6.4 -5.4,6.4 -5.4,17.5 0,11.1 5.4,17.5 5.4,6.4 15.2,6.4 z" />
+  </g>
+</svg>
