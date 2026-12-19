@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="20" role="img" aria-label="OLab: Robotics">
+  <title>OLab: Robotics</title>
+  <g shape-rendering="crispEdges">
+    <rect width="62" height="20" fill="#555555" />
+    <rect x="62" width="66" height="20" fill="#D97706" />
+  </g>
+  <!-- Mini top-down curled yellow cat 'O' emblem (13x13 centered at x=13, y=10) -->
+  <g transform="translate(4.5, 1.5) scale(0.115)">
+    <path fill-rule="evenodd" fill="#F5C518" d="M 82,16 A 58,58 0 1,1 81.99,16 Z M 83,55 C 71,55 63,64 64,75 C 65,86 74,93 85,92 C 96,91 103,82 102,71 C 101,61 93,55 83,55 Z" />
+    <path d="M 127,90 L 143,86 Q 146,86 144,91 L 132,106 Z" fill="#F5C518" />
+    <path d="M 134,68 L 146,62 Q 149,62 148,67 L 138,80 Z" fill="#F5C518" />
+  </g>
+  <g fill="#ffffff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="110">
+    <text x="415" y="140" transform="scale(.1)" fill="#ffffff" textLength="290">OLab</text>
+    <text x="950" y="140" transform="scale(.1)" fill="#ffffff" textLength="490">Robotics</text>
+  </g>
+</svg>
