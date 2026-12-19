@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+.pytest_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+
+# Model weights, caches, and outputs
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.mp4
+!assets/*.mp4
+*.avi
+*.mov
+*.npz
+.fast_robotdlss_cache/
+.robotdlss_rt_cache/
+outputs/
+logs/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

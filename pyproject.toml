@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "robotdlss-rt"
+version = "0.1.0"
+description = "RobotDLSS-RT: real-time 34-100 FPS 512x512 sim-to-real renderer distilled from RobotDLSS, with direct MuJoCo & Gym mounting"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+keywords = ["robotics", "sim-to-real", "mujoco", "gymnasium", "diffusion", "real-time-rendering"]
+dependencies = [
+  "torch>=2.6",
+  "numpy>=1.26",
+  "opencv-python-headless>=4.9",
+  "diffusers>=0.39",
+  "transformers>=4.57,<5",
+  "huggingface_hub>=0.34",
+]
+
+[project.optional-dependencies]
+mujoco = ["mujoco>=3.0"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.urls]
+Homepage = "https://github.com/hyf3513OneGO/RobotDLSS-RT"
+Upstream = "https://github.com/allenai/RobotDLSS"
+
+[project.scripts]
+robotdlss-rt = "robotdlss_rt.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["robotdlss_rt*"]
+
+[tool.ruff]
+line-length = 120
