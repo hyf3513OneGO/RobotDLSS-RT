@@ -1,4 +1,10 @@
-# RobotDLSS-RT: Real-Time 512 x 512 Sim-to-Real Rendering
+<p>
+  <img align="right" src="assets/olab_logo_header.svg" alt="OLab" height="92">
+  <img src="assets/robotdlss_rt_logo_light.svg#gh-light-mode-only" alt="RobotDLSS-RT" height="92">
+  <img src="assets/robotdlss_rt_logo_dark.svg#gh-dark-mode-only" alt="RobotDLSS-RT" height="92">
+</p>
+
+# Real-Time 512 x 512 Sim-to-Real Rendering
 
 RobotDLSS-RT is a distilled real-time inference engine built on [allenai/RobotDLSS](https://github.com/allenai/RobotDLSS).
 It turns simulated robot streams into pixel-aligned 512 x 512 photorealistic frames using 1 to 8 reference photos of the target scene, robot and objects.
